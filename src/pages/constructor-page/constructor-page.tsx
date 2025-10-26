@@ -1,4 +1,4 @@
-import { useSelector } from '../../services/store';
+import { useSelector, RootState } from '../../services/store';
 
 import styles from './constructor-page.module.css';
 
@@ -6,14 +6,24 @@ import { BurgerIngredients } from '../../components';
 import { BurgerConstructor } from '../../components';
 import { Preloader } from '../../components/ui';
 import { FC } from 'react';
+import { fetchIngredients } from '../../services/reducer/IngredientsSlice';
+import { useDispatch } from '../../services/store';
+import { useEffect } from 'react';
 
 export const ConstructorPage: FC = () => {
   /** TODO: взять переменную из стора */
-  const isIngredientsLoading = false;
+  const isIngredientsLoading = useSelector(
+    (store: RootState) => store.ingredients
+  );
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(fetchIngredients());
+  }, [dispatch]);
 
   return (
     <>
-      {isIngredientsLoading ? (
+      {isIngredientsLoading.isLoading ? (
         <Preloader />
       ) : (
         <main className={styles.containerMain}>

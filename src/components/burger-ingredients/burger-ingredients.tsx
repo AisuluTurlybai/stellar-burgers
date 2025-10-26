@@ -1,14 +1,33 @@
-import { useState, useRef, useEffect, FC } from 'react';
+import { useState, useRef, useEffect, FC, useMemo } from 'react';
 import { useInView } from 'react-intersection-observer';
 
-import { TTabMode } from '@utils-types';
+import { TTabMode, TIngredient } from '@utils-types';
 import { BurgerIngredientsUI } from '../ui/burger-ingredients';
+import {
+  selectIngredients,
+  selectIsLoading
+} from '../../services/reducer/IngredientsSlice';
+
+import { useSelector } from '../../services/store';
+import { Preloader } from '../ui';
 
 export const BurgerIngredients: FC = () => {
   /** TODO: взять переменные из стора */
-  const buns = [];
-  const mains = [];
-  const sauces = [];
+  const items = useSelector(selectIngredients);
+  const isLoading = useSelector(selectIsLoading);
+
+  const { buns, mains, sauces } = useMemo(() => {
+    const b: TIngredient[] = [];
+    const m: TIngredient[] = [];
+    const s: TIngredient[] = [];
+
+    for (const it of items) {
+      if (it.type === 'bun') b.push(it);
+      else if (it.type === 'main') m.push(it);
+      else if (it.type === 'sauce') s.push(it);
+    }
+    return { buns: b, mains: m, sauces: s };
+  }, [items]);
 
   const [currentTab, setCurrentTab] = useState<TTabMode>('bun');
   const titleBunRef = useRef<HTMLHeadingElement>(null);
@@ -47,7 +66,13 @@ export const BurgerIngredients: FC = () => {
       titleSaucesRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  return null;
+  if (isLoading) return <Preloader />;
+  if (!items.length)
+    return (
+      <p className='text text_type_main-default mt-10'>
+        Ингредиенты не найдены
+      </p>
+    );
 
   return (
     <BurgerIngredientsUI
