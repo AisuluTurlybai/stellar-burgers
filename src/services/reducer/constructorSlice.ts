@@ -1,7 +1,8 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { orderBurgerApi } from '../../utils/burger-api';
+import { orderBurgerApi, refreshToken } from '../../utils/burger-api';
 import { TConstructorIngredient, TOrder } from '@utils-types';
 import type { RootState } from '../store';
+import { getCookie, setCookie } from '../../utils/cookie';
 
 type ConstructorItems = {
   bun: TConstructorIngredient | null;
@@ -27,9 +28,9 @@ const initialState: ConstructorState = {
 
 function buildOrderIds(items: ConstructorItems): string[] {
   const ids: string[] = [];
-  if (items.bun) ids.push(items.bun.id);
-  ids.push(...items.ingredients.map((i) => i.id));
-  if (items.bun) ids.push(items.bun.id);
+  if (items.bun) ids.push(items.bun._id);
+  ids.push(...items.ingredients.map((i) => i._id));
+  if (items.bun) ids.push(items.bun._id);
   return ids;
 }
 
@@ -41,6 +42,18 @@ export const createOrder = createAsyncThunk<
   try {
     const { constructorItems } = getState().burgerConstructor;
     if (!constructorItems.bun) return rejectWithValue('Выберите булку');
+
+    let token = getCookie('accessToken');
+
+    if (!token) {
+      const refreshed = await refreshToken();
+      const newAccess = refreshed?.accessToken;
+      if (!newAccess) {
+        return rejectWithValue('Не удалось обновить токен');
+      }
+      setCookie('accessToken', newAccess);
+      token = newAccess;
+    }
     const ids = buildOrderIds(constructorItems);
     const resp = await orderBurgerApi(ids);
     return resp.order;
@@ -59,8 +72,13 @@ export const constructorSlice = createSlice({
     addIngredient(state, action: PayloadAction<TConstructorIngredient>) {
       state.constructorItems.ingredients.push(action.payload);
     },
-    removeIngredientByIndex(state, action: PayloadAction<number>) {
-      state.constructorItems.ingredients.splice(action.payload, 1);
+    removeIngredientByIndex(state, action: PayloadAction<string>) {
+      const index = state.constructorItems.ingredients.findIndex(
+        (i) => i._id === action.payload
+      );
+      if (index !== -1) {
+        state.constructorItems.ingredients.splice(index, 1);
+      }
     },
     moveIngredient(
       state,

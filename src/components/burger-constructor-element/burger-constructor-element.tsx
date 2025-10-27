@@ -24,7 +24,7 @@ export const BurgerConstructorElement: FC<BurgerConstructorElementProps> = memo(
     };
 
     const handleClose = () => {
-      dispatch(removeIngredientByIndex(index));
+      dispatch(removeIngredientByIndex(ingredient._id));
     };
 
     return (

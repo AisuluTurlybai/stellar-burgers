@@ -2,7 +2,7 @@ import { FC, SyntheticEvent, useState, useRef } from 'react';
 import { LoginUI } from '@ui-pages';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from '../../services/store';
-import { loginUser } from '../../services/reducer/authSlice';
+import { loginUser, getUserThunk } from '../../services/reducer/authSlice';
 import { selectAuthError } from '../../services/reducer/authSlice';
 
 export const Login: FC = () => {
@@ -13,18 +13,28 @@ export const Login: FC = () => {
   const navigate = useNavigate();
   const error = useSelector(selectAuthError);
 
-  const handleSubmit = (e: SyntheticEvent) => {
+  const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
     if (submitting.current) return;
     submitting.current = true;
-    dispatch(loginUser({ email, password }))
-      .unwrap()
-      .then(() => {
-        navigate('/', { replace: true });
-      })
-      .catch((err) => {
-        console.error('Ошибка входа:', err);
-      });
+
+    try {
+      const token = await dispatch(
+        loginUser({ login: email, password })
+      ).unwrap();
+
+      if (token) {
+        localStorage.setItem('accessToken', token);
+      }
+
+      await dispatch(getUserThunk({ token })).unwrap();
+
+      navigate('/', { replace: true });
+    } catch (err) {
+      console.error('Ошибка входа:', err);
+    } finally {
+      submitting.current = false;
+    }
   };
 
   return (

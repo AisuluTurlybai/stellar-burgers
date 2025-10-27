@@ -1,14 +1,35 @@
-import { FC, useMemo } from 'react';
+import { FC, useMemo, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
 import { Preloader } from '../ui/preloader';
 import { OrderInfoUI } from '../ui/order-info';
 import { TIngredient } from '@utils-types';
-import { useSelector } from '../../services/store';
-import { selectOrderData } from '../../services/reducer/orderSlice';
-import { selectIngredients } from '../../services/reducer/IngredientsSlice';
+import { useSelector, useDispatch } from '../../services/store';
+import {
+  selectOrderData,
+  fetchOrderByNumber
+} from '../../services/reducer/orderSlice';
+import {
+  selectIngredients,
+  fetchIngredients
+} from '../../services/reducer/IngredientsSlice';
 
 export const OrderInfo: FC = () => {
+  const { number } = useParams<{ number: string }>();
+  const dispatch = useDispatch();
   const orderData = useSelector(selectOrderData);
   const ingredients = useSelector(selectIngredients);
+
+  useEffect(() => {
+    if (!ingredients.length) {
+      dispatch(fetchIngredients() as any);
+    }
+  }, [ingredients.length, dispatch]);
+
+  useEffect(() => {
+    if (!orderData && number) {
+      dispatch(fetchOrderByNumber(Number(number)) as any);
+    }
+  }, [orderData, number, dispatch]);
 
   /* Готовим данные для отображения */
   const orderInfo = useMemo(() => {

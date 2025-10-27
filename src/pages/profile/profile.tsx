@@ -1,14 +1,11 @@
 import { ProfileUI } from '@ui-pages';
 import { FC, SyntheticEvent, useEffect, useState } from 'react';
-import { useSelector } from '../../services/store';
+import { useSelector, useDispatch } from '../../services/store';
 import { selectAuthUser } from '../../services/reducer/authSlice';
+import { updateUser } from '../../services/reducer/profileSlice';
 
 export const Profile: FC = () => {
-  /** TODO: взять переменную из стора */
-  // const user = {
-  //   name: '',
-  //   email: ''
-  // };
+  const dispatch = useDispatch();
   const user = useSelector(selectAuthUser);
 
   const [formValue, setFormValue] = useState({
@@ -18,20 +15,35 @@ export const Profile: FC = () => {
   });
 
   useEffect(() => {
-    setFormValue((prevState) => ({
-      ...prevState,
-      name: user?.name || '',
-      email: user?.email || ''
-    }));
+    setFormValue({
+      name: user?.name ?? '',
+      email: user?.email ?? '',
+      password: ''
+    });
   }, [user]);
 
   const isFormChanged =
-    formValue.name !== user?.name ||
-    formValue.email !== user?.email ||
-    !!formValue.password;
+    formValue.name !== (user?.name ?? '') ||
+    formValue.email !== (user?.email ?? '') ||
+    formValue.password.length > 0;
 
-  const handleSubmit = (e: SyntheticEvent) => {
+  const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
+
+    const payload: { name?: string; email?: string; password?: string } = {};
+    if (formValue.name !== (user?.name ?? '')) payload.name = formValue.name;
+    if (formValue.email !== (user?.email ?? ''))
+      payload.email = formValue.email;
+    if (formValue.password) payload.password = formValue.password;
+
+    if (Object.keys(payload).length === 0) return;
+
+    try {
+      await dispatch(updateUser(payload)).unwrap();
+      setFormValue((prev) => ({ ...prev, password: '' }));
+    } catch (err) {
+      console.error('Ошибка сохранения профиля', err);
+    }
   };
 
   const handleCancel = (e: SyntheticEvent) => {
@@ -44,9 +56,10 @@ export const Profile: FC = () => {
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormValue((prevState) => ({
-      ...prevState,
-      [e.target.name]: e.target.value
+    const { name, value } = e.target;
+    setFormValue((prev) => ({
+      ...prev,
+      [name]: value
     }));
   };
 
@@ -59,6 +72,4 @@ export const Profile: FC = () => {
       handleInputChange={handleInputChange}
     />
   );
-
-  return null;
 };

@@ -4,7 +4,8 @@ import { RegisterUI } from '@ui-pages';
 import { useDispatch, useSelector } from '../../services/store';
 import {
   registerUser,
-  selectAuthError
+  selectAuthError,
+  getUserThunk
 } from '../../services/reducer/authSlice';
 
 export const Register: FC = () => {
@@ -16,17 +17,26 @@ export const Register: FC = () => {
 
   const error = useSelector(selectAuthError);
 
-  const handleSubmit = (e: SyntheticEvent) => {
+  const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
 
-    dispatch(registerUser({ name: userName, email, password }))
-      .unwrap()
-      .then(() => {
-        navigate('/', { replace: true });
-      })
-      .catch((err) => {
-        console.error('Ошибка регистрации:', err);
-      });
+    try {
+      const res = await dispatch(
+        registerUser({ name: userName, email, password })
+      ).unwrap();
+
+      if (res.accessToken) localStorage.setItem('accessToken', res.accessToken);
+      if (res.refreshToken)
+        localStorage.setItem('refreshToken', res.refreshToken);
+
+      if (res.accessToken) {
+        await dispatch(getUserThunk({ token: res.accessToken })).unwrap();
+      }
+
+      navigate('/', { replace: true });
+    } catch (err) {
+      console.error('Ошибка регистрации:', err);
+    }
   };
 
   return (
