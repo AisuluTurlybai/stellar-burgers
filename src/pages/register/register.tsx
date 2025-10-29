@@ -19,20 +19,11 @@ export const Register: FC = () => {
 
   const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
-
     try {
-      const res = await dispatch(
+      await dispatch(
         registerUser({ name: userName, email, password })
       ).unwrap();
-
-      if (res.accessToken) localStorage.setItem('accessToken', res.accessToken);
-      if (res.refreshToken)
-        localStorage.setItem('refreshToken', res.refreshToken);
-
-      if (res.accessToken) {
-        await dispatch(getUserThunk({ token: res.accessToken })).unwrap();
-      }
-
+      await dispatch(getUserThunk()).unwrap();
       navigate('/', { replace: true });
     } catch (err) {
       console.error('Ошибка регистрации:', err);

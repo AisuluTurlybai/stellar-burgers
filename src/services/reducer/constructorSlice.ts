@@ -39,27 +39,20 @@ export const createOrder = createAsyncThunk<
   void,
   { state: RootState; rejectValue: string }
 >('constructor/createOrder', async (_, { getState, rejectWithValue }) => {
-  try {
-    const { constructorItems } = getState().burgerConstructor;
-    if (!constructorItems.bun) return rejectWithValue('Выберите булку');
+  const { constructorItems } = getState().burgerConstructor;
 
-    let token = getCookie('accessToken');
-
-    if (!token) {
-      const refreshed = await refreshToken();
-      const newAccess = refreshed?.accessToken;
-      if (!newAccess) {
-        return rejectWithValue('Не удалось обновить токен');
-      }
-      setCookie('accessToken', newAccess);
-      token = newAccess;
-    }
-    const ids = buildOrderIds(constructorItems);
-    const resp = await orderBurgerApi(ids);
-    return resp.order;
-  } catch (e: any) {
-    return rejectWithValue(e?.message ?? 'Не удалось оформить заказ');
+  if (!constructorItems.bun) {
+    return rejectWithValue('Выберите булку');
   }
+
+  const token = getCookie('accessToken');
+  if (!token) {
+    return rejectWithValue('AUTH_REQUIRED');
+  }
+
+  const ids = buildOrderIds(constructorItems);
+  const resp = await orderBurgerApi(ids);
+  return resp.order;
 });
 
 export const constructorSlice = createSlice({

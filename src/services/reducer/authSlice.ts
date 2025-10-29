@@ -8,6 +8,7 @@ import {
   refreshToken,
   getUserApi
 } from '../../utils/burger-api';
+import { setCookie, deleteCookie } from '../../utils/cookie';
 
 type AuthState = {
   user: TAuthResponse['user'] | null;
@@ -31,106 +32,73 @@ export const registerUser = createAsyncThunk<
   TAuthResponse,
   TRegisterData,
   { rejectValue: string }
->('auth/registerUser', async (data, { rejectWithValue }) => {
-  try {
-    const res = await registerUserApi(data);
-    return res;
-  } catch (e: any) {
-    return rejectWithValue(e?.message || 'Ошибка регистрации');
-  }
+>('auth/registerUser', async (data) => {
+  const res = await registerUserApi(data);
+  return res;
 });
 
 export const loginUser = createAsyncThunk<
-  string,
+  TAuthResponse,
   { login: string; password: string },
   { rejectValue: string }
->('auth/loginUser', async ({ login, password }, { rejectWithValue }) => {
-  try {
-    const { accessToken, refreshToken } = await loginUserApi({
-      email: login,
-      password
-    });
-    if (accessToken) localStorage.setItem('accessToken', accessToken);
-    if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
-    return accessToken;
-  } catch (e: any) {
-    return rejectWithValue(e?.message || 'Ошибка входа');
-  }
+>('auth/loginUser', async ({ login, password }) => {
+  const res = await loginUserApi({ email: login, password });
+  if (res.accessToken) setCookie('accessToken', res.accessToken);
+  if (res.refreshToken) localStorage.setItem('refreshToken', res.refreshToken);
+  return res;
 });
 
 export const getUserThunk = createAsyncThunk<
   TAuthResponse['user'],
-  { token: string },
+  void,
   { rejectValue: string }
->('auth/getUser', async ({ token }, { rejectWithValue }) => {
-  try {
-    const res = await getUserApi();
-    return res.user;
-  } catch (e: any) {
-    return rejectWithValue(
-      e?.message || 'Не удалось получить данные пользователя'
-    );
-  }
+>('auth/getUser', async () => {
+  const res = await getUserApi();
+  return res.user;
 });
 
 export const refreshTokenThunk = createAsyncThunk<
   { accessToken: string; refreshToken: string },
   void,
   { rejectValue: string }
->('auth/refreshToken', async (_, { rejectWithValue }) => {
-  try {
-    const res = await refreshToken();
-    if (res?.accessToken) {
-      localStorage.setItem('accessToken', res.accessToken);
-      localStorage.setItem('refreshToken', res.refreshToken);
-      return { accessToken: res.accessToken, refreshToken: res.refreshToken };
-    }
-    return rejectWithValue('Не удалось обновить токен');
-  } catch (e: any) {
-    return rejectWithValue(e?.message || 'Ошибка при обновлении токена');
+>('auth/refreshToken', async () => {
+  const res = await refreshToken();
+  if (res.accessToken) {
+    localStorage.setItem('accessToken', res.accessToken);
+    localStorage.setItem('refreshToken', res.refreshToken);
   }
+  return { accessToken: res.accessToken, refreshToken: res.refreshToken };
 });
 
 export const checkAuthThunk = createAsyncThunk<
   TAuthResponse['user'] | null,
   void,
   { rejectValue: string }
->('auth/checkAuth', async (_, { dispatch, rejectWithValue }) => {
+>('auth/checkAuth', async (_, { dispatch }) => {
+  const accessToken = localStorage.getItem('accessToken');
+  const refreshTokenVal = localStorage.getItem('refreshToken');
+
+  if (!accessToken || !refreshTokenVal) return null;
+
   try {
-    const accessToken = localStorage.getItem('accessToken');
-    const refreshToken = localStorage.getItem('refreshToken');
-
-    if (!accessToken || !refreshToken) return null;
-
-    try {
+    const res = await getUserApi();
+    return res.user;
+  } catch {
+    const refreshed = await dispatch(refreshTokenThunk()).unwrap();
+    if (refreshed?.accessToken) {
       const res = await getUserApi();
       return res.user;
-    } catch {
-      // токен просрочен → обновляем
-      const refreshed = await dispatch(refreshTokenThunk()).unwrap();
-      if (refreshed?.accessToken) {
-        const res = await getUserApi();
-        return res.user;
-      }
     }
-
     return null;
-  } catch (e: any) {
-    return rejectWithValue('Не удалось восстановить авторизацию');
   }
 });
 
 export const logoutUser = createAsyncThunk<void, void, { rejectValue: string }>(
   'auth/logoutUser',
-  async (_, { rejectWithValue }) => {
-    try {
-      await logoutApi();
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
-      return;
-    } catch (e: any) {
-      return rejectWithValue(e?.message || 'Ошибка выхода');
-    }
+  async () => {
+    await logoutApi();
+    deleteCookie('accessToken');
+    localStorage.removeItem('refreshToken');
   }
 );
 
@@ -167,8 +135,11 @@ const authSlice = createSlice({
       })
       .addCase(loginUser.fulfilled, (state, action) => {
         state.loading = false;
-        state.accessToken = action.payload;
+        state.user = action.payload.user;
         state.isAuthenticated = true;
+        state.accessToken = action.payload.accessToken ?? null;
+        state.refreshToken = action.payload.refreshToken ?? null;
+        state.error = null;
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.loading = false;
@@ -204,7 +175,14 @@ const authSlice = createSlice({
       });
     // logout
     builder
-      .addCase(logoutUser.fulfilled, () => initialState)
+      .addCase(logoutUser.fulfilled, (state) => {
+        state.user = null;
+        state.accessToken = null;
+        state.refreshToken = null;
+        state.isAuthenticated = false;
+        state.loading = false;
+        state.error = null;
+      })
       .addCase(logoutUser.rejected, (state, action) => {
         state.error = action.payload || 'Ошибка выхода';
       });

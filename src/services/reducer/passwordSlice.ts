@@ -21,12 +21,13 @@ export const forgotPassword = createAsyncThunk<
   { email: string },
   { rejectValue: string }
 >('password/forgot', async (data, { rejectWithValue }) => {
-  try {
-    const res = await forgotPasswordApi(data);
-    return { success: Boolean(res?.success) };
-  } catch (error: any) {
-    return rejectWithValue(error?.message || 'Не удалось отправить письмо');
+  const res = await forgotPasswordApi(data);
+
+  if (!res?.success) {
+    return rejectWithValue('Не удалось отправить письмо для восстановления');
   }
+
+  return { success: true };
 });
 
 export const resetPassword = createAsyncThunk<
@@ -34,12 +35,13 @@ export const resetPassword = createAsyncThunk<
   { password: string; token: string },
   { rejectValue: string }
 >('password/reset', async (data, { rejectWithValue }) => {
-  try {
-    const res = await resetPasswordApi(data);
-    return { success: Boolean(res?.success) };
-  } catch (error: any) {
-    return rejectWithValue(error?.message || 'Не удалось сбросить пароль');
+  const res = await resetPasswordApi(data);
+
+  if (!res?.success) {
+    return rejectWithValue('Не удалось сбросить пароль');
   }
+
+  return { success: true };
 });
 
 const passwordSlice = createSlice({

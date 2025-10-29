@@ -16,13 +16,7 @@ const initialState: IngredientsState = {
 
 export const fetchIngredients = createAsyncThunk(
   'ingredients/fetchIngredients',
-  async () => {
-    try {
-      return await getIngredientsApi();
-    } catch (error) {
-      throw error;
-    }
-  }
+  getIngredientsApi
 );
 
 export const ingredientsSlice = createSlice({

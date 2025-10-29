@@ -1,6 +1,11 @@
-import { useEffect } from 'react';
-import { useDispatch } from '../../services/store';
-import { checkAuthThunk } from '../../services/reducer/authSlice';
+import { useEffect, useRef } from 'react';
+import { useDispatch, useSelector } from '../../services/store';
+import {
+  checkAuthThunk,
+  selectAuthLoading
+} from '../../services/reducer/authSlice';
+import { fetchIngredients } from '../../services/reducer/IngredientsSlice';
+import { Preloader } from '../ui/preloader';
 import {
   ConstructorPage,
   Feed,
@@ -20,7 +25,6 @@ import { AppHeader, OrderInfo, Modal, IngredientDetails } from '@components';
 
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { ProtectedRoute } from '../../components/routing/ProtectedRoute';
-import { UnauthOnlyRoute } from '../../components/routing/UnauthOnlyRoute';
 
 type BgState = { background?: Location } | null;
 
@@ -28,14 +32,33 @@ const App = () => {
   const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
+  const didInit = useRef(false);
+  const authLoading = useSelector(selectAuthLoading);
 
   const state = location.state as BgState;
 
   const onClose = () => navigate(-1);
 
   useEffect(() => {
+    if (didInit.current) return;
+    didInit.current = true;
     dispatch(checkAuthThunk());
+    dispatch(fetchIngredients());
   }, [dispatch]);
+
+  if (authLoading) {
+    return (
+      <div className={styles.app}>
+        <AppHeader />
+        <div
+          className='mt-20'
+          style={{ display: 'flex', justifyContent: 'center' }}
+        >
+          <Preloader />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.app}>
@@ -44,16 +67,54 @@ const App = () => {
       <Routes location={state?.background || location}>
         <Route path='/' element={<ConstructorPage />} />
         <Route path='/feed' element={<Feed />} />
-        <Route element={<UnauthOnlyRoute />}>
-          <Route path='/login' element={<Login />} />
-          <Route path='/register' element={<Register />} />
-          <Route path='/forgot-password' element={<ForgotPassword />} />
-          <Route path='/reset-password' element={<ResetPassword />} />
-        </Route>
-        <Route element={<ProtectedRoute />}>
-          <Route path='/profile' element={<Profile />} />
-          <Route path='/profile/orders' element={<ProfileOrders />} />
-        </Route>
+        <Route
+          path='/login'
+          element={
+            <ProtectedRoute anonymous>
+              <Login />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path='/register'
+          element={
+            <ProtectedRoute anonymous>
+              <Register />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path='/forgot-password'
+          element={
+            <ProtectedRoute anonymous>
+              <ForgotPassword />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path='/reset-password'
+          element={
+            <ProtectedRoute anonymous>
+              <ResetPassword />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path='/profile'
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path='/profile/orders'
+          element={
+            <ProtectedRoute>
+              <ProfileOrders />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path='/feed/:number'
           element={
@@ -79,12 +140,16 @@ const App = () => {
         <Route
           path='/profile/orders/:number'
           element={
-            <div className={styles.detailPageWrap}>
-              <p className={`text text_type_main-large ${styles.detailHeader}`}>
-                Детали заказа
-              </p>
-              <OrderInfo />
-            </div>
+            <ProtectedRoute>
+              <div className={styles.detailPageWrap}>
+                <p
+                  className={`text text_type_main-large ${styles.detailHeader}`}
+                >
+                  Детали заказа
+                </p>
+                <OrderInfo />
+              </div>
+            </ProtectedRoute>
           }
         />
         <Route path='*' element={<NotFound404 />} />

@@ -1,18 +1,33 @@
-import { FC } from 'react';
+import { FC, ReactNode } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useSelector } from '../../services/store';
-import { selectIsAuthenticated } from '../../services/reducer/authSlice';
+import {
+  selectIsAuthenticated,
+  selectAuthUser
+} from '../../services/reducer/authSlice';
 
 type ProtectedRouteProps = {
-  children?: React.ReactElement;
+  children: ReactNode;
+  anonymous?: boolean;
 };
 
-export const ProtectedRoute: FC<ProtectedRouteProps> = ({ children }) => {
-  const isAuth = useSelector(selectIsAuthenticated);
+export const ProtectedRoute: FC<ProtectedRouteProps> = ({
+  children,
+  anonymous = false
+}) => {
+  const isLoggedIn = useSelector(selectIsAuthenticated);
+  const user = useSelector(selectAuthUser);
   const location = useLocation();
 
-  if (!isAuth) {
-    return <Navigate to='/login' replace state={{ from: location }} />;
+  const from = location.state?.from || '/';
+
+  if (anonymous && isLoggedIn && user) {
+    return <Navigate to={from} />;
   }
-  return children ?? <Outlet />;
+
+  if (!anonymous && !isLoggedIn) {
+    return <Navigate to='/login' state={{ from: location }} replace />;
+  }
+
+  return <>{children}</>;
 };

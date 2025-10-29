@@ -1,8 +1,9 @@
 import { ProfileUI } from '@ui-pages';
 import { FC, SyntheticEvent, useEffect, useState } from 'react';
 import { useSelector, useDispatch } from '../../services/store';
-import { selectAuthUser } from '../../services/reducer/authSlice';
+import { selectAuthUser, logoutUser } from '../../services/reducer/authSlice';
 import { updateUser } from '../../services/reducer/profileSlice';
+import { Button } from '@zlden/react-developer-burger-ui-components';
 
 export const Profile: FC = () => {
   const dispatch = useDispatch();
@@ -63,13 +64,29 @@ export const Profile: FC = () => {
     }));
   };
 
+  const handleLogout = () => {
+    dispatch(logoutUser());
+  };
+
   return (
-    <ProfileUI
-      formValue={formValue}
-      isFormChanged={isFormChanged}
-      handleCancel={handleCancel}
-      handleSubmit={handleSubmit}
-      handleInputChange={handleInputChange}
-    />
+    <>
+      <ProfileUI
+        formValue={formValue}
+        isFormChanged={isFormChanged}
+        handleCancel={handleCancel}
+        handleSubmit={handleSubmit}
+        handleInputChange={handleInputChange}
+      />
+      <div className='mt-10'>
+        <Button
+          htmlType='button'
+          type='secondary'
+          size='medium'
+          onClick={handleLogout}
+        >
+          Выйти
+        </Button>
+      </div>
+    </>
   );
 };

@@ -6,6 +6,7 @@ import feed from './feedSlice';
 import auth from './authSlice';
 import password from './passwordSlice';
 import profile from './profileSlice';
+import userOrdersHttp from './userOrdersHttpSlice';
 
 export const rootReducer = combineReducers({
   ingredients,
@@ -14,7 +15,8 @@ export const rootReducer = combineReducers({
   feed,
   auth,
   password,
-  profile
+  profile,
+  userOrdersHttp
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

@@ -30,12 +30,13 @@ export const getUser = createAsyncThunk<
   void,
   { rejectValue: string }
 >('profile/getUser', async (_, { rejectWithValue }) => {
-  try {
-    const res = await getUserApi();
-    return res as unknown as UserResponse;
-  } catch (e: any) {
-    return rejectWithValue(e?.message || 'Не удалось загрузить профиль');
+  const res = await getUserApi();
+
+  if (!res?.success) {
+    return rejectWithValue('Не удалось загрузить профиль');
   }
+
+  return res as unknown as UserResponse;
 });
 
 export const updateUser = createAsyncThunk<
@@ -43,12 +44,13 @@ export const updateUser = createAsyncThunk<
   Partial<TRegisterData>,
   { rejectValue: string }
 >('profile/updateUser', async (patch, { rejectWithValue }) => {
-  try {
-    const res = await updateUserApi(patch);
-    return res as unknown as UserResponse;
-  } catch (e: any) {
-    return rejectWithValue(e?.message || 'Не удалось обновить профиль');
+  const res = await updateUserApi(patch);
+
+  if (!res?.success) {
+    return rejectWithValue('Не удалось обновить профиль');
   }
+
+  return res as unknown as UserResponse;
 });
 
 const profileSlice = createSlice({

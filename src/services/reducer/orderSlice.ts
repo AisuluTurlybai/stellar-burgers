@@ -14,17 +14,19 @@ const initialState: OrderState = {
   error: null
 };
 
-export const fetchOrderByNumber = createAsyncThunk(
-  'order/fetchOrderByNumber',
-  async (number: number, { rejectWithValue }) => {
-    try {
-      const response = await getOrderByNumberApi(number);
-      return response.orders[0];
-    } catch (err: any) {
-      return rejectWithValue(err.message ?? 'Ошибка при загрузке заказа');
-    }
+export const fetchOrderByNumber = createAsyncThunk<
+  TOrder,
+  number,
+  { rejectValue: string }
+>('order/fetchOrderByNumber', async (number, { rejectWithValue }) => {
+  const response = await getOrderByNumberApi(number);
+
+  if (!response?.orders?.length) {
+    return rejectWithValue('Заказ не найден');
   }
-);
+
+  return response.orders[0];
+});
 
 export const orderSlice = createSlice({
   name: 'order',

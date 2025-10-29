@@ -15,11 +15,6 @@ export const ConstructorPage: FC = () => {
   const isIngredientsLoading = useSelector(
     (store: RootState) => store.ingredients
   );
-  const dispatch = useDispatch();
-
-  useEffect(() => {
-    dispatch(fetchIngredients());
-  }, [dispatch]);
 
   return (
     <>

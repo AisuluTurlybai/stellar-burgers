@@ -30,15 +30,14 @@ export const fetchFeed = createAsyncThunk<
   void,
   { rejectValue: string }
 >('feed/fetchFeed', async (_, { rejectWithValue }) => {
-  try {
-    const res: TFeedsResponse = await getFeedsApi();
-    const { orders, total, totalToday } = res;
-    return { orders, total, totalToday };
-  } catch (err: any) {
-    return rejectWithValue(
-      err?.message ?? 'Не удалось загрузить ленту заказов'
-    );
+  const res: TFeedsResponse = await getFeedsApi();
+
+  if (!res || !res.success) {
+    return rejectWithValue('Не удалось загрузить ленту заказов');
   }
+
+  const { orders, total, totalToday } = res;
+  return { orders, total, totalToday };
 });
 
 export const feedSlice = createSlice({
