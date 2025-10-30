@@ -5,7 +5,7 @@ import { useDispatch } from '../../services/store';
 import { logoutUser } from '../../services/reducer/authSlice';
 
 export const ProfileMenu: FC = () => {
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -13,8 +13,10 @@ export const ProfileMenu: FC = () => {
     dispatch(logoutUser())
       .unwrap()
       .then(() => {
-        localStorage.removeItem('accessToken');
-        navigate('/login', { replace: true });
+        navigate('/login', {
+          replace: true,
+          state: { from: { pathname, search, hash } }
+        });
       })
       .catch((err) => {
         console.error('Ошибка при выходе:', err);

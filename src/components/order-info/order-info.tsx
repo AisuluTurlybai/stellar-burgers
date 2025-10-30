@@ -8,22 +8,13 @@ import {
   selectOrderData,
   fetchOrderByNumber
 } from '../../services/reducer/orderSlice';
-import {
-  selectIngredients,
-  fetchIngredients
-} from '../../services/reducer/IngredientsSlice';
+import { selectIngredients } from '../../services/reducer/IngredientsSlice';
 
 export const OrderInfo: FC = () => {
   const { number } = useParams<{ number: string }>();
   const dispatch = useDispatch();
   const orderData = useSelector(selectOrderData);
   const ingredients = useSelector(selectIngredients);
-
-  useEffect(() => {
-    if (!ingredients.length) {
-      dispatch(fetchIngredients() as any);
-    }
-  }, [ingredients.length, dispatch]);
 
   useEffect(() => {
     if (!orderData && number) {

@@ -12,6 +12,7 @@ import {
   selectAuthLoading
 } from '../../services/reducer/authSlice';
 import { Preloader } from '@ui';
+import styles from '../../components/ui/pages/profile-orders/profile-orders.module.css';
 
 export const ProfileOrders: FC = () => {
   const dispatch = useDispatch();
@@ -48,8 +49,8 @@ export const ProfileOrders: FC = () => {
   if (orders.length === 0) {
     return (
       <div
-        className='mt-20 text text_type_main-medium text_color_inactive'
-        style={{ textAlign: 'center' }}
+        className={`${styles.empty} 
+        text text_type_main-medium text-inactive-color`}
       >
         У вас пока нет заказов 🙌
         <br />

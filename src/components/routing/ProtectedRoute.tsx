@@ -22,7 +22,7 @@ export const ProtectedRoute: FC<ProtectedRouteProps> = ({
   const from = location.state?.from || '/';
 
   if (anonymous && isLoggedIn && user) {
-    return <Navigate to={from} />;
+    return <Navigate to={from} replace />;
   }
 
   if (!anonymous && !isLoggedIn) {

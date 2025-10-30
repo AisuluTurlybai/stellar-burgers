@@ -6,9 +6,6 @@ import { BurgerIngredients } from '../../components';
 import { BurgerConstructor } from '../../components';
 import { Preloader } from '../../components/ui';
 import { FC } from 'react';
-import { fetchIngredients } from '../../services/reducer/IngredientsSlice';
-import { useDispatch } from '../../services/store';
-import { useEffect } from 'react';
 
 export const ConstructorPage: FC = () => {
   /** TODO: взять переменную из стора */

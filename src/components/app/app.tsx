@@ -50,12 +50,7 @@ const App = () => {
     return (
       <div className={styles.app}>
         <AppHeader />
-        <div
-          className='mt-20'
-          style={{ display: 'flex', justifyContent: 'center' }}
-        >
-          <Preloader />
-        </div>
+        <Preloader />
       </div>
     );
   }

@@ -75,10 +75,9 @@ export const checkAuthThunk = createAsyncThunk<
   void,
   { rejectValue: string }
 >('auth/checkAuth', async (_, { dispatch }) => {
-  const accessToken = localStorage.getItem('accessToken');
   const refreshTokenVal = localStorage.getItem('refreshToken');
 
-  if (!accessToken || !refreshTokenVal) return null;
+  if (!refreshTokenVal) return null;
 
   try {
     const res = await getUserApi();

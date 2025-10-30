@@ -7,20 +7,13 @@ import {
   selectIsLoading,
   fetchIngredients
 } from '../../services/reducer/IngredientsSlice';
-import { useDispatch, useSelector } from '../../services/store';
+import { useSelector } from '../../services/store';
 
 export const IngredientDetails: FC = () => {
   const { id } = useParams<{ id: string }>();
 
-  const dispatch = useDispatch();
   const items = useSelector(selectIngredients);
   const loading = useSelector(selectIsLoading);
-
-  useEffect(() => {
-    if (items.length === 0 && !loading) {
-      dispatch(fetchIngredients() as any);
-    }
-  }, [items.length, loading, dispatch]);
 
   const ingredientData = items.find((i) => i._id === id) || null;
 
