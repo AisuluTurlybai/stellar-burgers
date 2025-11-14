@@ -1,6 +1,5 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { forgotPasswordApi, resetPasswordApi } from '../../utils/burger-api';
-import type { RootState } from '../store';
 
 type PasswordState = {
   forgotSending: boolean;
@@ -9,7 +8,7 @@ type PasswordState = {
   error: string | null;
 };
 
-const initialState: PasswordState = {
+export const initialState: PasswordState = {
   forgotSending: false,
   resetSending: false,
   successMessage: null,

@@ -17,7 +17,7 @@ type ConstructorState = {
   orderModalData: OrderModalData;
 };
 
-const initialState: ConstructorState = {
+export const initialState: ConstructorState = {
   constructorItems: {
     bun: null,
     ingredients: []

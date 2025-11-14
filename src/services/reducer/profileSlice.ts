@@ -18,7 +18,7 @@ type ProfileState = {
   error: string | null;
 };
 
-const initialState: ProfileState = {
+export const initialState: ProfileState = {
   user: null,
   loading: false,
   updating: false,
