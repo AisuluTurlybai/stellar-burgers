@@ -1,0 +1,33 @@
+{
+  "success": true,
+  "orders": [
+    {
+      "_id": "68fdead274993f001b5bb34c",
+      "ingredients": [
+        "643d69a5c3f7b9001cfa093d",
+        "643d69a5c3f7b9001cfa093e",
+        "643d69a5c3f7b9001cfa093d"
+      ],
+      "status": "done",
+      "name": "Флюоресцентный люминесцентный бургер",
+      "createdAt": "2025-11-11T12:00:00.000Z",
+      "updatedAt": "2025-11-11T12:00:00.000Z",
+      "number": 93968
+    },
+    {
+      "_id": "6902fc60a64177001b31bccc",
+      "ingredients": [
+        "643d69a5c3f7b9001cfa093c",
+        "643d69a5c3f7b9001cfa0940",
+        "643d69a5c3f7b9001cfa093d"
+      ],
+      "status": "done",
+      "name": "Метеоритный флюоресцентный бургер",
+      "createdAt": "2025-11-11T11:40:00.000Z",
+      "updatedAt": "2025-11-11T11:40:00.000Z",
+      "number": 93967
+    }
+  ],
+  "total": 17969,
+  "totalToday": 171
+}

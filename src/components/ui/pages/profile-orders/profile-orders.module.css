@@ -13,3 +13,8 @@
 .orders {
   width: 100%;
 }
+
+.empty {
+  text-align: center;
+  margin-top: 80px;
+}

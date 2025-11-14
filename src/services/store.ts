@@ -6,9 +6,11 @@ import {
   useSelector as selectorHook
 } from 'react-redux';
 
-const rootReducer = () => {}; // Заменить на импорт настоящего редьюсера
+import { rootReducer } from './reducer/index';
 
-const store = configureStore({
+//const rootReducer = () => {}; // Заменить на импорт настоящего редьюсера
+
+export const store = configureStore({
   reducer: rootReducer,
   devTools: process.env.NODE_ENV !== 'production'
 });
